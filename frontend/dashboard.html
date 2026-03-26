@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - AI Study Organizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">AI Study Organizer</div>
+        <nav class="nav-menu">
+            <a class="nav-link active" data-target="todoView">To-Do List</a>
+            <a class="nav-link" data-target="subjectsView">Subjects</a>
+            <a class="nav-link" data-target="scheduleView">AI Scheduler</a>
+            <a class="nav-link" data-target="focusView">Focus Mode</a>
+            <a class="nav-link" data-target="calendarView">Calendar</a>
+            <a class="nav-link" data-target="profileView">Profile</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn" id="logoutBtn">Log Out</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h2 id="greetingMsg" style="font-size:2rem; font-weight:700; color:var(--text-main);">Good Morning, Student!</h2>
+                <p id="greetingSubtitle" style="color:var(--text-muted); font-size:1rem; margin-top:0.25rem;">Ready to conquer the day?</p>
+            </div>
+        </header>
+
+        <!-- View 1: To-Do -->
+        <section id="todoView" class="view-container active">
+            <div style="display:flex; justify-content:space-between; margin-bottom:1rem; align-items:center;">
+                <h2>My Tasks</h2>
+                <button class="btn btn-sm" id="btnNewGlobalTask">+ New Task</button>
+            </div>
+            
+            <div class="filter-tabs">
+                <button class="filter-pill active" data-filter="ongoing">Ongoing</button>
+                <button class="filter-pill" data-filter="missed">Missed</button>
+                <button class="filter-pill" data-filter="completed">Completed</button>
+            </div>
+
+            <div id="globalTasksGrid" class="grid grid-cols-2"></div>
+        </section>
+
+        <!-- View 2: Subjects -->
+        <section id="subjectsView" class="view-container">
+            <div style="display:flex; justify-content:space-between; margin-bottom:1rem; align-items:center;">
+                <h2>My Subjects</h2>
+                <button class="btn btn-sm" id="btnNewSubject">+ Add Subject</button>
+            </div>
+            <div id="subjectsGrid" class="grid grid-cols-3"></div>
+        </section>
+
+        <!-- View 3: AI Scheduler -->
+        <section id="scheduleView" class="view-container">
+            <div style="background:var(--primary-color); color:white; padding:1.25rem; border-radius:var(--radius); margin-bottom:1.5rem; display:flex; align-items:center; gap:1rem; box-shadow:var(--shadow-md);">
+                <span style="font-size:2rem;">💡</span>
+                <div>
+                    <p style="font-weight:600; font-size:1.1rem; margin-bottom:0.25rem;">Ready to generate your smart schedule?</p>
+                    <p style="font-size:0.95rem; opacity:0.9;">First, ensure your <strong>To-Do List</strong> is updated. Then, use the <strong>⚙️ Config AI</strong> button below to set your wake-up and sleep times for the best results!</p>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:1rem; align-items:center;">
+                <h2>AI Scheduler</h2>
+                <div>
+                    <button class="btn btn-secondary btn-sm" id="btnConfigureAI">⚙️ Config AI</button>
+                    <button class="btn btn-sm" id="btnNewSchedule">+ Block Time</button>
+                </div>
+            </div>
+            
+            <div id="aiConfigSection" class="card" style="display:none; margin-bottom:1.5rem; border-left:4px solid var(--primary-color);">
+                <h3 style="margin-bottom:1rem;">Configure AI Generation</h3>
+                <div class="grid grid-cols-3" style="gap:1rem;">
+                    <div class="form-group"><label>Wake-up Time</label><input type="time" id="aiWake" value="07:00"></div>
+                    <div class="form-group"><label>Sleep Time</label><input type="time" id="aiSleep" value="23:00"></div>
+                    <div class="form-group"><label>Max Study Hours</label><input type="number" id="aiHours" value="6" min="1" max="15"></div>
+                </div>
+                <button class="btn w-full" id="btnGenerateAI" style="margin-top:1rem; width:100%;">🚀 Generate Smart Schedule</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom:1.5rem; color:var(--primary-color);">My Routine</h3>
+                <div id="scheduleTimeline"></div>
+            </div>
+        </section>
+
+        <!-- View 4: Focus Mode (Pomodoro) -->
+        <section id="focusView" class="view-container">
+            <div style="background:var(--bg-color); border:1px solid var(--primary-color); padding:1.25rem; border-radius:var(--radius); margin-bottom:1.5rem; display:flex; align-items:center; gap:1rem;">
+                <span style="font-size:2rem;">⏱️</span>
+                <div>
+                    <p style="font-weight:600; font-size:1.1rem; color:var(--primary-color); margin-bottom:0.25rem;">The Pomodoro Technique</p>
+                    <p style="font-size:0.95rem; color:var(--text-main);">Stay focused for <strong>25 minutes</strong>, then take a <strong>5-minute</strong> break. After 4 sessions, enjoy a longer <strong>15-minute</strong> rest!</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:1.5rem;">
+                <h2>Focus Mode</h2>
+                <p style="color:var(--text-muted);">Stay in the zone with timed sessions.</p>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 2fr 1fr; gap:2rem;">
+                <!-- Timer Card -->
+                <div class="card" style="text-align:center; padding:3rem 2rem; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                    <div id="timerLabel" style="font-size:0.875rem; font-weight:700; text-transform:uppercase; color:var(--primary-color); letter-spacing:1px; margin-bottom:0.5rem;">Focus Session</div>
+                    <div id="timerDisplay" style="font-size:6rem; font-weight:700; color:var(--text-main); line-height:1; margin-bottom:1rem;">25:00</div>
+                    
+                    <div style="display:flex; gap:1rem; margin-top:1rem; flex-wrap:wrap; justify-content:center;">
+                        <button class="btn" id="btnToggleTimer" style="padding:1rem 2.5rem; font-size:1.1rem;">Start</button>
+                        <button class="btn btn-secondary" id="btnCustomTimer">⚙️ Custom</button>
+                        <button class="btn btn-secondary" id="btnResetTimer">Reset</button>
+                    </div>
+
+                    <div style="margin-top:2rem; display:flex; gap:0.5rem;" id="sessionDots">
+                        <div class="session-dot" title="Session 1"></div>
+                        <div class="session-dot" title="Session 2"></div>
+                        <div class="session-dot" title="Session 3"></div>
+                        <div class="session-dot" title="Session 4"></div>
+                    </div>
+                </div>
+
+                <!-- Task Selector -->
+                <div class="card">
+                    <h3 style="margin-bottom:1.25rem; font-size:1.1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">Current Goal</h3>
+                    <div class="form-group">
+                        <label>Picking a Task to Focus On</label>
+                        <select id="focusTaskSelect" style="margin-top:0.5rem;"></select>
+                    </div>
+                    <div id="activeFocusTask" style="margin-top:1.5rem; display:none;">
+                        <span style="font-size:0.75rem; opacity:0.6; text-transform:uppercase; font-weight:700;">Working On:</span>
+                        <h4 id="activeFocusTaskTitle" style="margin-top:0.25rem;">Select a task above</h4>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View 4: Calendar -->
+        <section id="calendarView" class="view-container">
+            <div style="margin-bottom:1rem;">
+                <h2>Calendar</h2>
+            </div>
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <button class="btn btn-secondary btn-sm" id="calPrev">&lt;</button>
+                    <h3 id="calMonthYear">Loading...</h3>
+                    <button class="btn btn-secondary btn-sm" id="calNext">&gt;</button>
+                </div>
+                <div class="calendar-grid" id="calendarGridHeader">
+                    <div class="calendar-day-header">Sun</div>
+                    <div class="calendar-day-header">Mon</div>
+                    <div class="calendar-day-header">Tue</div>
+                    <div class="calendar-day-header">Wed</div>
+                    <div class="calendar-day-header">Thu</div>
+                    <div class="calendar-day-header">Fri</div>
+                    <div class="calendar-day-header">Sat</div>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+        </section>
+
+        <!-- View 5: Profile -->
+        <section id="profileView" class="view-container">
+            <h2 style="margin-bottom: 1.5rem;">Student Profile</h2>
+            
+            <div class="profile-layout grid" style="grid-template-columns: 1fr 2fr; gap: 2rem; align-items:start;">
+                <!-- Left Column: ID Card & Actions -->
+                <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                    <!-- ID Card -->
+                    <div class="id-card" style="max-width:normal; width:100%;">
+                        <div class="id-photo" id="profileInitials">ST</div>
+                        <div class="id-name" id="profileName">Student Name</div>
+                        <div class="id-role">AI Study Organizer Member</div>
+                        <div style="margin-top:1rem; font-size:0.85rem; font-style:italic; opacity:0.9;">"Learning never exhausts the mind."</div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="card">
+                        <h3 style="margin-bottom:1rem; font-size:1.1rem;">Quick Actions</h3>
+                        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                            <button class="btn btn-secondary" onclick="document.getElementById('btnNewGlobalTask').click()">+ Add Task</button>
+                            <button class="btn btn-secondary" onclick="document.getElementById('btnNewSubject').click()">+ Add Subject</button>
+                            <button class="btn btn-secondary" onclick="document.querySelector('[data-target=\'scheduleView\']').click()">📅 Open Schedule</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Stats, Activity, Progress -->
+                <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                    
+                    <!-- Stats Section (2x2 Grid) -->
+                    <div class="grid grid-cols-2" style="gap:1.5rem; grid-template-columns: repeat(2, 1fr);">
+                        <div class="card" style="text-align:center; padding:1.25rem;">
+                            <h4 id="statTotalSubjects" style="font-size:2.5rem; color:var(--primary-color);">0</h4>
+                            <p style="color:var(--text-muted); font-size:0.875rem; font-weight:600; text-transform:uppercase;">Subjects</p>
+                        </div>
+                        <div class="card" style="text-align:center; padding:1.25rem;">
+                            <h4 id="statTotalTasks" style="font-size:2.5rem; color:var(--primary-color);">0</h4>
+                            <p style="color:var(--text-muted); font-size:0.875rem; font-weight:600; text-transform:uppercase;">Total Tasks</p>
+                        </div>
+                        <div class="card" style="text-align:center; padding:1.25rem;">
+                            <h4 id="statCompletedTasks" style="font-size:2.5rem; color:var(--status-completed);">0</h4>
+                            <p style="color:var(--text-muted); font-size:0.875rem; font-weight:600; text-transform:uppercase;">Completed</p>
+                        </div>
+                        <div class="card" style="text-align:center; padding:1.25rem;">
+                            <h4 id="statPendingTasks" style="font-size:2.5rem; color:var(--status-ongoing);">0</h4>
+                            <p style="color:var(--text-muted); font-size:0.875rem; font-weight:600; text-transform:uppercase;">Pending</p>
+                        </div>
+                    </div>
+
+                    <!-- Daily Activity & Progress -->
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap:1.5rem;">
+                        <!-- Activity -->
+                        <div class="card" style="display:flex; flex-direction:column;">
+                            <h3 style="margin-bottom:1rem; font-size:1.1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">Daily Focus</h3>
+                            <div id="dailyFocusContent" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+                                <p style="color:var(--text-muted); font-size:0.9rem;">No immediate tasks due today!</p>
+                            </div>
+                        </div>
+
+                        <!-- Progress -->
+                        <div class="card">
+                            <h3 style="margin-bottom:1rem; font-size:1.1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">Achievements</h3>
+                            <div style="display:flex; flex-direction:column; gap:1.25rem; margin-top:1rem;">
+                                <div style="justify-content:space-between; align-items:center; display:flex;">
+                                    <span style="font-size:0.95rem; font-weight:600; color:var(--text-main);">Tasks Today</span>
+                                    <span class="filter-pill active" id="badgeTasksToday" style="background:var(--primary-color); color:white; border:none; padding:0.4rem 1rem;">0</span>
+                                </div>
+                                <div style="justify-content:space-between; align-items:center; display:flex;">
+                                    <span style="font-size:0.95rem; font-weight:600; color:var(--text-main);">Study Streak</span>
+                                    <span class="filter-pill active" style="background:#f59e0b; color:white; border:none; padding:0.4rem 1rem;">🔥 3 Days</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Productivity Trend Chart -->
+                    <div class="card" style="margin-top:0.5rem;">
+                        <h3 style="margin-bottom:1.5rem; font-size:1.1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">Productivity Trend (Last 7 Days)</h3>
+                        <div id="productivityChart" class="chart-container" style="display:flex; align-items:flex-end; gap:0.5rem; height:150px; padding-bottom:1.5rem;">
+                            <!-- Bars will be injected here -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section
+    </main>
+</div>
+
+<!-- Dynamic Modal -->
+<div id="dynamicModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:99; align-items:center; justify-content:center;">
+    <div style="background:var(--card-bg); padding:2.5rem; border-radius:var(--radius); width:100%; max-width:450px; box-shadow:var(--shadow-md);">
+        <h3 id="modalTitle" style="margin-bottom:1.5rem; font-size:1.25rem;">Add</h3>
+        <form id="dynamicForm">
+            <div id="modalFormFields"></div>
+            <div style="display:flex; justify-content:flex-end; gap:1rem; margin-top:2rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
